@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Data.js with Cache Busting</title>
+</head>
+<body>
+    <h1>Testing data.js with cache busting</h1>
+    <div id="status">Loading...</div>
+
+    <script>
+        console.log('About to load data.js with cache busting');
+    </script>
+    <script src="js/data.js?v=123456789"></script>
+    <script>
+        console.log('data.js loaded successfully');
+        document.getElementById('status').innerHTML = 'data.js loaded successfully!';
+        console.log('BeatsData available:', typeof window.BeatsData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e0f12">
+    <base href="./">
+    <title>MR.Beats</title>
+    <link rel="manifest" href="./site.webmanifest">
+    
+    <!-- Application Configuration -->
+    <script src="./config.js"></script>
+    
+    <link rel="stylesheet" href="styles/theme.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-0': '#0e0f12',
+                        'bg-1': '#14161a',
+                        'bg-2': '#1a1d22',
+                        'fg-0': '#e6e7ea',
+                        'fg-1': '#aeb3bb',
+                        'line': '#2a2f36',
+                        'accent': '#9aa4b2'
+                    },
+                    fontFamily: {
+                        'display': ['Poppins', 'system-ui', 'sans-serif'],
+                        'ui': ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'outer': '0 10px 30px rgba(0, 0, 0, 0.45)',
+                        'card': '0 10px 30px rgba(0, 0, 0, 0.35)',
+                        'modal': '0 30px 80px rgba(0, 0, 0, 0.6)',
+                        'active': '0 0 0 1px rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.6)',
+                        'inner': 'inset 0 1px 0 rgba(255, 255, 255, 0.02)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hamburger-line {
+            transition: all 0.3s ease;
+        }
+        .hamburger-active .line1 {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .hamburger-active .line2 {
+            opacity: 0;
+        }
+        .hamburger-active .line3 {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+        .sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .sidebar-open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="font-ui text-fg-0 min-h-screen">
+
+    <!-- Auth Overlay -->
+    <div id="authOverlay" class="fixed inset-0 hidden z-[80] bg-black/50 backdrop-blur-[2px]"></div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" 
+         role="dialog" aria-modal="true" aria-labelledby="authTitle" 
+         class="fixed inset-0 hidden z-[90] flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[--bg-1] rounded-2xl ring-1 ring-[color:var(--line)] 
+                    shadow-[0_30px_80px_rgba(0,0,0,.6)]">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center mb-6 p-6 pb-0">
+                <h2 id="authTitle" class="text-xl font-semibold text-fg-0">Autentisering</h2>
+                <button id="closeAuthModal" class="icon-btn">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="px-6 pb-6">
+                <!-- Auth Tabs -->
+                <div class="flex mb-6 border-b border-line" role="tablist" aria-label="Autentiseringsalternativ">
+                    <button class="auth-tab flex-1 py-3 px-4 text-center border-b-2 border-transparent text-fg-1 hover:text-fg-0 transition-colors" 
+                            data-tab="login" 
+                            role="tab" 
+                            aria-selected="false" 
+                            aria-controls="loginForm"
+                            id="loginTab">
+                        Logga in
+                    </button>
+                    <button class="auth-tab flex-1 py-3 px-4 text-center border-b-2 border-white/10 text-fg-0 transition-colors" 
+                            data-tab="register" 
+                            role="tab" 
+                            aria-selected="true" 
+                            aria-controls="registerForm"
+                            id="registerTab">
+                        Skapa konto
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form hidden" role="tabpanel" aria-labelledby="loginTab" aria-hidden="true">
+                    <div class="mb-4">
+                        <label for="loginEmail" class="block text-sm font-medium text-fg-1 mb-2">E-post</label>
+                        <input type="email" id="loginEmail" name="email" required 
+                               class="search-input w-full">
+                        <div id="emailError" class="auth-error text-red-400 text-sm mt-1 hidden"></div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label for="loginPassword" class="block text-sm font-medium text-fg-1 mb-2">Lösenord</label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" name="password" required 
+                                   class="search-input w-full pr-10">
+                            <button type="button" class="password-toggle absolute right-3 top-1/2 transform -translate-y-1/2 text-fg-1 hover:text-fg-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="passwordError" class="auth-error text-red-400 text-sm mt-1 hidden"></div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-accent hover:bg-fg-1 text-bg-0 py-3 px-4 rounded-xl font-medium transition-colors">
+                        Logga in
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form" role="tabpanel" aria-labelledby="registerTab" aria-hidden="false">
+                    <div class="mb-4">
+                        <label for="registerName" class="block text-sm font-medium text-fg-1 mb-2">Namn</label>
+                        <input type="text" id="registerName" name="name" required 
+                               class="search-input w-full">
+                        <div id="nameError" class="auth-error text-red-400 text-sm mt-1 hidden"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="registerEmail" class="block text-sm font-medium text-fg-1 mb-2">E-post</label>
+                        <input type="email" id="registerEmail" name="email" required 
+                               class="search-input w-full">
+                        <div id="registerEmailError" class="auth-error text-red-400 text-sm mt-1 hidden"></div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label for="registerPassword" class="block text-sm font-medium text-fg-1 mb-2">Lösenord</label>
+                        <div class="relative">
+                            <input type="password" id="registerPassword" name="password" required 
+                                   class="search-input w-full pr-10">
+                            <button type="button" class="password-toggle absolute right-3 top-1/2 transform -translate-y-1/2 text-fg-1 hover:text-fg-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="registerPasswordError" class="auth-error text-red-400 text-sm mt-1 hidden"></div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-accent hover:bg-fg-1 text-bg-0 py-3 px-4 rounded-xl font-medium transition-colors">
+                        Skapa konto
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 w-64 h-full bg-dark-card z-50 shadow-xl" role="navigation" aria-label="Huvudnavigering">
+        <div class="p-6">
+            <h2 class="text-xl font-bold mb-6">Meny</h2>
+            <nav class="space-y-4" role="menu">
+                <a href="#" class="block py-2 px-4 rounded hover:bg-dark-hover transition-colors" role="menuitem">Hem</a>
+                <a href="#" class="block py-2 px-4 rounded hover:bg-dark-hover transition-colors" role="menuitem">Mina Beats</a>
+                <a href="#" class="block py-2 px-4 rounded hover:bg-dark-hover transition-colors" role="menuitem">Favoriter</a>
+                <a href="#" class="block py-2 px-4 rounded hover:bg-dark-hover transition-colors" role="menuitem">Senast Spelade</a>
+                <a href="#" class="block py-2 px-4 rounded hover:bg-dark-hover transition-colors" role="menuitem">Inställningar</a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <!-- Main Content -->
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header id="siteHeader" class="fixed top-0 left-0 right-0 z-[40]">
+            <div class="header-inner transition-all duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center justify-between h-20">
+                        <!-- Left: Hamburger Menu -->
+                        <button id="hamburgerBtn" class="icon-btn" aria-label="Öppna meny">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+
+                        <!-- Center: Title -->
+                        <button id="homeBtn" class="font-display font-extrabold text-4xl md:text-6xl text-fg-0 hover:text-fg-1 transition-colors cursor-pointer" aria-label="Gå till startsidan och rensa alla filter">MR.BEATS</button>
+
+                        <!-- Right: Icons -->
+                        <div class="flex items-center space-x-4">
+                            <!-- Search Button -->
+                            <button id="searchBtn" class="icon-btn" aria-label="Sök beats">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </button>
+
+                            <!-- Favorites Button (Heart Icon) -->
+                            <button id="favoritesBtn" class="icon-btn relative" aria-label="Visa favoriter">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                                <span id="favoritesBadge" class="favorite-badge hidden" aria-label="Antal favoriter">0</span>
+                            </button>
+
+                            <!-- Login Button (shown when not logged in) -->
+                            <button id="loginBtn" class="icon-btn">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </button>
+
+                            <!-- User Menu (shown when logged in) -->
+                            <div id="userMenu" class="relative hidden">
+                                <button id="userMenuBtn" class="icon-btn">
+                                    <div id="userAvatar" class="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-fg-0 text-sm font-semibold">
+                                        U
+                                    </div>
+                                </button>
+                                
+                                <!-- User Dropdown -->
+                                <div id="userDropdown" class="panel absolute right-0 mt-2 w-48 hidden">
+                                    <div class="p-3 border-b border-line">
+                                        <p id="userName" class="text-fg-0 font-medium">Användare</p>
+                                        <p id="userEmail" class="text-fg-1 text-sm">user@example.com</p>
+                                    </div>
+                                    <div class="py-1">
+                                        <button id="myFavoritesBtn" class="w-full text-left px-3 py-2 text-fg-1 hover:text-fg-0 hover:bg-bg-2 transition-colors">
+                                            Mina favoriter
+                                        </button>
+                                        <button id="logoutBtn" class="w-full text-left px-3 py-2 text-fg-1 hover:text-fg-0 hover:bg-bg-2 transition-colors">
+                                            Logga ut
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Off-canvas Sidebar -->
+        <div id="sideMenuOverlay" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[50] hidden" aria-hidden="true"></div>
+        <aside id="sideMenu" role="dialog" aria-modal="true" aria-labelledby="sideMenuTitle" class="fixed left-0 top-0 h-full w-[280px] bg-[--bg-1] ring-1 ring-[color:var(--line)] shadow-[0_30px_80px_rgba(0,0,0,.6)] z-[60] transform -translate-x-full transition-transform duration-300 ease-in-out hidden">
+            <div class="p-5 md:p-6 flex items-center justify-between">
+                <h2 id="sideMenuTitle" class="text-sm uppercase tracking-[0.18em] text-[--fg-1]">Menu</h2>
+                <button id="sideMenuClose" class="p-2 rounded-lg ring-1 ring-[color:var(--line)] hover:bg-[--bg-2]" aria-label="Stäng meny">✕</button>
+            </div>
+
+            <nav class="px-5 md:px-6 pb-6">
+                <ul id="menuPrimary" class="space-y-2 text-[15px]">
+                    <li data-auth="in"><button data-action="go-home" class="w-full text-left rounded-xl px-4 py-3 ring-1 ring-[color:var(--line)] hover:bg-[--bg-2]">Library</button></li>
+                    <li data-auth="in"><button data-action="open-upload" class="w-full text-left rounded-xl px-4 py-3 ring-1 ring-[color:var(--line)] hover:bg-[--bg-2]">Upload</button></li>
+                    <li data-auth="in"><button data-action="show-favorites" class="w-full text-left rounded-xl px-4 py-3 ring-1 ring-[color:var(--line)] hover:bg-[--bg-2]">Favorites <span id="favCount" class="ml-2 text-xs opacity-70"></span></button></li>
+                    <li data-auth="any"><button data-action="open-search" class="w-full text-left rounded-xl px-4 py-3 ring-1 ring-[color:var(--line)] hover:bg-[--bg-2]">Search</button></li>
+                </ul>
+
+                <div class="mt-6 pt-6 border-t border-[color:var(--line)]">
+                    <div id="menuUser" class="text-[--fg-1] text-sm mb-3">Ej inloggad</div>
+                    <div class="flex gap-2">
+                        <button data-action="login" data-auth="out" class="flex-1 rounded-xl px-4 py-3 ring-1 ring-[color:var(--line)] hover:bg-[--bg-2]">Logga in</button>
+                        <button data-action="logout" data-auth="in" class="flex-1 rounded-xl px-4 py-3 ring-1 ring-[color:var(--line)] hover:bg-[--bg-2] hidden">Logga ut</button>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Search Overlay (Hidden by default) -->
+        <div id="searchBar" class="search-overlay hidden">
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="w-full max-w-2xl">
+                    <input type="text" placeholder="Sök efter beats, artister eller stilar..." 
+                           class="search-input w-full">
+                </div>
+            </div>
+        </div>
+
+        <!-- MR.Beats -->
+        <main id="appMain" class="relative z-[0] has-sticky-offset" role="main" aria-label="Beat bibliotek" style="padding-top: var(--header-h);">
+            <div class="mx-auto max-w-7xl px-4 md:px-6">
+                <!-- Genre Carousel -->
+                <section id="genreCarousel" class="relative z-[10] mt-8 md:mt-12">
+                    <div class="flex items-center gap-2">
+                        <button id="genrePrev" class="shrink-0 p-2 rounded-full ring-1 ring-[color:var(--line)] hover:bg-[--bg-2] disabled:opacity-40 disabled:pointer-events-none" aria-label="Föregående genrer" hidden>‹</button>
+                        <div id="genreViewport" class="relative overflow-hidden grow">
+                            <ul id="genreTrack" class="flex flex-nowrap items-center gap-3 md:gap-4 transition-transform duration-300 will-change-transform"></ul>
+                        </div>
+                        <button id="genreNext" class="shrink-0 p-2 rounded-full ring-1 ring-[color:var(--line)] hover:bg-[--bg-2] disabled:opacity-40 disabled:pointer-events-none" aria-label="Nästa genrer">›</button>
+                    </div>
+                    <span id="genreStatus" class="sr-only" aria-live="polite"></span>
+                </section>
+                
+                <!-- Beat Grid -->
+                <section id="beatGrid" class="relative z-[10] mt-8 md:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" role="grid" aria-label="Beat samling">
+                    <!-- Beat cards will be generated by JavaScript -->
+                </section>
+            </div>
+        </main>
+    </div>
+
+
+
+    <!-- Empty State Template -->
+    <div id="emptyState" class="hidden col-span-full">
+        <div class="panel text-center py-12 max-w-md mx-auto">
+            <div class="text-fg-1 mb-6">
+                <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.009-5.824-2.562M15 6.306a7.962 7.962 0 00-6 0m6 0V5a2 2 0 00-2-2H9a2 2 0 00-2 2v1.306m8 0V7a2 2 0 01-2 2H9a2 2 0 01-2-2V6.306"></path>
+                </svg>
+            </div>
+            <h3 id="emptyStateTitle" class="text-fg-0 text-lg font-semibold mb-2">Inga beats hittades</h3>
+            <p id="emptyStateMessage" class="text-fg-1 mb-4">Prova att ändra dina sökkriterier eller filter.</p>
+            <button class="pill-btn" onclick="window.app.handleHomeClick()">
+                Återställ filter
+            </button>
+        </div>
+    </div>
+
+    <!-- Development Cache Busting (only in dev) -->
+    <script>window.__DEV__=true;window.__APP_VERSION__=Date.now().toString();</script>
+    
+    <!-- JavaScript Modules with Cache Busting -->
+    <script src="js/store.js?v=1758874200000"></script>
+    <script src="js/data.js?v=1758874200000"></script>
+    <script src="js/player.js?v=1758874200000"></script>
+    <script src="js/auth.js?v=1758874200000"></script>
+    <script src="js/app.js?v=1758874200000"></script>
+    <script src="js/app-handlers.js?v=1758874200000"></script>
+    <script src="js/genres-carousel.js?v=1758874200000" defer></script>
+    <script src="js/cache-bust-dev.js?v=1758874200000"></script>
+    
+    <script>
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize global instances
+            window.store = new Store();
+            window.beatsData = new BeatsData();
+            window.audioPlayer = new AudioPlayer();
+            window.authManager = new AuthManager();
+            
+            // Initialize main app
+            window.app = new BeatLibraryApp();
+            window.app.init();
+        });
+    </script>
+    
+    <!-- Production Cache Busting -->
+    <script src="./scripts/cache-bust-prod.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+    "name": "MR.Beats",
+    "short_name": "MR.Beats",
+    "description": "Discover and explore beats from various genres",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#0e0f12",
+    "theme_color": "#0e0f12",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiMwZTBmMTIiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM5YWE0YjIiIHN0cm9rZS13aWR0aD0iMS41Ij4KPHA+PHBhdGggZD0iTTkgMThoM20tM2gtM20xNS0xMGgtM20zIDBoLTNtLTEyIDEwaDNtLTMgMGgzbTktMTBoM20tMyAwaDNNOSA2aDNtLTMgMGgzbTktMGgzbS0zIDBoM00xMiAydjIwIi8+Cjwvc3ZnPgo8L3N2Zz4K",
+            "sizes": "192x192",
+            "type": "image/svg+xml"
+        },
+        {
+            "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iNjQiIGZpbGw9IiMwZTBmMTIiLz4KPHN2ZyB4PSIxMjgiIHk9IjEyOCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWFhNGIyIiBzdHJva2Utd2lkdGg9IjEuNSI+CjxwYXRoIGQ9Ik05IDE4aDNtLTMgMGgtM20xNS0xMGgtM20zIDBoLTNtLTEyIDEwaDNtLTMgMGgzbTktMTBoM20tMyAwaDNNOSA2aDNtLTMgMGgzbTktMGgzbS0zIDBoM00xMiAydjIwIi8+Cjwvc3ZnPgo8L3N2Zz4K",
+            "sizes": "512x512",
+            "type": "image/svg+xml"
+        }
+    ],
+    "categories": ["music", "entertainment", "multimedia"]
+}

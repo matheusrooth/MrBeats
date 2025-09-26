@@ -1,0 +1,344 @@
+/* MR.Beats - Dark Monochrome Design System */
+
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+/* CSS Custom Properties - Design Tokens */
+:root {
+  /* Colors */
+  --bg-0: #0e0f12;     /* body background */
+  --bg-1: #14161a;     /* panels */
+  --bg-2: #1a1d22;     /* hover/lift */
+  --fg-0: #e6e7ea;     /* primary text */
+  --fg-1: #aeb3bb;     /* secondary text */
+  --line: #2a2f36;     /* hairline borders */
+  --accent: #9aa4b2;   /* icons/outline */
+  
+  /* Typography */
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  
+  /* Shadows */
+  --shadow-outer: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.6);
+  --shadow-active: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.6);
+  --shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  
+  /* Focus */
+  --focus-ring: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  
+  /* Header Height */
+  --header-h: 80px; /* fallback */
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-0);
+  background-image: radial-gradient(1200px 600px at 50% -10%, #1b1e24 0%, #0e0f12 55%);
+  color: var(--fg-0);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Grain Overlay */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.06;
+}
+
+/* Typography Classes */
+.text-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+.text-display-xl {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.025em;
+}
+
+.text-nav {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+/* Panel Styles */
+.panel {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-lg {
+  border-radius: 1.5rem;
+}
+
+/* Button Styles */
+.btn-pill {
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--fg-1);
+  border: 1px solid var(--line);
+  background: transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-pill:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.btn-pill[data-active="true"] {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+/* Focus Styles */
+.focus-ring:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Card Hover Effects */
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+}
+
+/* Glass Effect */
+.glass {
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Header Styles */
+.header-inner {
+  padding: 0.75rem 0;
+}
+
+.header--scrolled .header-inner {
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.75rem 0;
+}
+
+@media (min-width: 768px) {
+  .header--scrolled .header-inner {
+    padding: 1rem 0;
+  }
+}
+
+/* Active Playing State */
+.playing-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-active);
+}
+
+/* Control Dock */
+.control-dock {
+  background: var(--bg-2);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+}
+
+/* Section Numbers */
+.section-number {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: rgba(174, 179, 187, 0.6);
+  font-weight: 500;
+}
+
+/* Utility Classes */
+.text-primary { color: var(--fg-0); }
+.text-secondary { color: var(--fg-1); }
+.text-accent { color: var(--accent); }
+.bg-primary { background: var(--bg-0); }
+.bg-panel { background: var(--bg-1); }
+.bg-elevated { background: var(--bg-2); }
+.border-line { border-color: var(--line); }
+
+/* Icon Styles */
+.icon {
+  stroke-width: 1.25;
+  color: var(--fg-1);
+  transition: color 0.2s ease;
+}
+
+/* Line Clamp Utilities */
+.line-clamp-1 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.icon:hover {
+  color: var(--fg-0);
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+/* Search Input */
+.search-input {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--fg-0);
+  font-size: 1.125rem;
+  padding: 1rem 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: var(--focus-ring);
+}
+
+/* Favorite Badge */
+.favorite-badge {
+  font-size: 0.625rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-weight: 500;
+}
+
+/* Responsive Typography */
+@media (max-width: 768px) {
+  .text-display-xl {
+    font-size: 2.5rem;
+  }
+  
+  .text-display {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .text-display-xl {
+    font-size: 3.75rem;
+  }
+  
+  .text-display {
+    font-size: 2.25rem;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-0);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
+}
+
+/* Sticky Header Offset */
+.has-sticky-offset {
+  padding-top: var(--header-h);
+}
+
+/* Genre Section Spacing */
+.section-genres {
+  margin-top: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Genre Carousel Pills */
+.pill {
+  border-radius: 9999px;
+  padding: .5rem 1rem;            /* px-4 py-2 */
+  font-size: .875rem;             /* text-sm */
+  white-space: nowrap;            /* hindra radbrytning i text */
+  border: 1px solid var(--line);
+  color: var(--fg-1);
+  background: transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.pill[data-active="true"] {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.pill:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.pill:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / .2);
+}
+
+/* Header Safety - Ensure header elements remain clickable */
+header * {
+  pointer-events: auto;
+}
+
+/* Genre Viewport - Ensure proper pointer events */
+#genreViewport {
+  pointer-events: auto;
+}
