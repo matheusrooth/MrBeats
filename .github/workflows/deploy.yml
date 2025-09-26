@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ "main" ]
-  workflow_dispatch:
+    branches: [ "main" ]        # <— trigga på push till main
+  workflow_dispatch:             # <— kan även köras manuellt
 
 permissions:
   contents: read
@@ -21,24 +21,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Om du INTE har ett build-steg (ren HTML/JS/CSS):
+      # Om du INTE bygger något (ren HTML/CSS/JS i roten)
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "."              # <— publicera projektroten
 
-      # Om du senare inför build (t.ex. PostCSS/Vite), ersätt blocket ovan med:
-      # - name: Setup Node
-      #   uses: actions/setup-node@v4
-      #   with:
-      #     node-version: 20
-      # - name: Install
-      #   run: npm ci
-      # - name: Build
-      #   run: npm run build
-      # - name: Upload dist
-      #   uses: actions/upload-pages-artifact@v3
-      #   with:
+      # Om du senare får ett build-steg (Vite/PostCSS/etc), ersätt blocket ovan med build och ladda upp "dist/"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
       #     path: "dist"
 
       - name: Deploy to GitHub Pages
