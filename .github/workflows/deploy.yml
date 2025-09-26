@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ "main" ]        # <— trigga på push till main
-  workflow_dispatch:             # <— kan även köras manuellt
+    branches: [ "main" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,26 +15,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Om du INTE bygger något (ren HTML/CSS/JS i roten)
-      - name: Upload static site
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."              # <— publicera projektroten
+          path: "."   # publicera projektroten
 
-      # Om du senare får ett build-steg (Vite/PostCSS/etc), ersätt blocket ovan med build och ladda upp "dist/"
-
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
 
-      #     path: "dist"
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+ 
