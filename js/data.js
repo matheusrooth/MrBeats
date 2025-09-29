@@ -11,7 +11,7 @@ const beats = [
         bpm: null,
         genre: "trap",
         tags: ["funny", "goofy", "clown"],
-        src: "/assets/audio/clowninem.mp3",
+        src: "./assets/audio/clowninem.mp3",
         cover: "/assets/covers/clowninem.jpg",
         duration: 72,
         downloadable: true,
