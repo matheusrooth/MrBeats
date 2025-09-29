@@ -5,6 +5,19 @@
 
 const beats = [
     {
+        id: "clowninem",
+        title: "Clowninem",
+        artist: "Mr Beats",
+        bpm: null,
+        genre: "trap",
+        tags: ["funny", "goofy", "clown"],
+        src: "/assets/audio/Clown.wav",
+        cover: "/assets/covers/clowninem.jpg",
+        duration: 0,
+        downloadable: true,
+        createdAt: "2025-01-26T10:00:00Z"
+    },
+    {
         id: "beat-001",
         title: "Dark Nights",
         artist: "Producer Mike",
