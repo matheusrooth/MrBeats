@@ -53,24 +53,31 @@ class AudioPlayer {
     // Audio management
     async play(beatId, src) {
         try {
+            console.log('🎵 Attempting to play:', { beatId, src });
+            
             // Stop current audio if playing different beat
             if (this.currentBeatId && this.currentBeatId !== beatId) {
+                console.log('🛑 Stopping current audio:', this.currentBeatId);
                 this.stop();
             }
 
             // Create new audio element if needed
             if (!this.currentAudio || this.currentBeatId !== beatId) {
+                console.log('🔧 Creating new audio element for:', beatId);
                 this.createAudioElement(src);
                 this.currentBeatId = beatId;
             }
 
             // Play audio
+            console.log('▶️ Starting playback...');
             await this.currentAudio.play();
             this.isPlaying = true;
+            console.log('✅ Audio playing successfully:', beatId);
             this.emit('play', { beatId, currentTime: this.currentAudio.currentTime });
 
         } catch (error) {
-            console.error('Error playing audio:', error);
+            console.error('❌ Error playing audio:', error);
+            console.error('🔍 Error details:', { beatId, src, errorName: error.name, errorMessage: error.message });
             this.emit('error', { beatId, error: error.message });
         }
     }
@@ -107,8 +114,11 @@ class AudioPlayer {
 
     // Audio element management
     createAudioElement(src) {
+        console.log('🔧 Creating audio element with src:', src);
+        
         // Clean up existing audio
         if (this.currentAudio) {
+            console.log('🧹 Cleaning up existing audio element');
             this.removeAudioListeners();
         }
 
@@ -116,6 +126,12 @@ class AudioPlayer {
         this.currentAudio = new Audio(src);
         this.currentAudio.volume = this.isMuted ? 0 : this.volume;
         this.currentAudio.preload = 'metadata';
+        
+        console.log('🎛️ Audio element created:', { 
+            src: this.currentAudio.src, 
+            volume: this.currentAudio.volume, 
+            preload: this.currentAudio.preload 
+        });
 
         // Add event listeners
         this.addAudioListeners();
@@ -167,10 +183,21 @@ class AudioPlayer {
     }
 
     handleError(event) {
-        console.error('Audio error:', event);
+        console.error('🚨 Audio error event:', event);
+        console.error('🔍 Audio element details:', {
+            src: this.currentAudio?.src,
+            readyState: this.currentAudio?.readyState,
+            networkState: this.currentAudio?.networkState,
+            error: this.currentAudio?.error
+        });
+        
+        const errorMessage = this.currentAudio?.error ? 
+            `Audio error code ${this.currentAudio.error.code}: ${this.currentAudio.error.message}` : 
+            'Failed to load audio';
+            
         this.emit('error', { 
             beatId: this.currentBeatId, 
-            error: 'Failed to load audio' 
+            error: errorMessage 
         });
     }
 
